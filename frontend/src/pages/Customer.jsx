@@ -133,7 +133,9 @@ function PinTip() {
 
 function HomeHeader({ user, q, setQ, sort, setSort, type, setType }) {
   return (
-    <div className="-mx-4 bg-header px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-1">
+    <>
+    {/* Greeting scrolls away; search, sort and the shop-type tabs below stay pinned to the top. */}
+    <div className="-mx-4 bg-header px-4 pt-[max(1rem,env(safe-area-inset-top))]">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-bold tracking-wide text-stone-800/80 uppercase">Kirana Connect</p>
@@ -146,7 +148,9 @@ function HomeHeader({ user, q, setQ, sort, setSort, type, setType }) {
           {user ? initials(user.name) || <UserRound size={20} /> : <UserRound size={20} />}
         </Link>
       </div>
-      <div className="mt-3">
+    </div>
+    <div className="sticky top-0 z-10 -mx-4 border-b border-black/5 bg-header px-4 pt-3 pb-1">
+      <div>
         <Toolbar>
           <SearchBar value={q} onChange={setQ} placeholder="Search for" hints={SHOP_HINTS} className="[&_.input]:border-transparent" />
           <SortMenu value={sort} options={SHOP_SORTS} onChange={setSort} title="Sort shops by" />
@@ -156,7 +160,7 @@ function HomeHeader({ user, q, setQ, sort, setSort, type, setType }) {
         {TYPES.map(({ value, label, icon: Icon }) => {
           const on = type === value;
           return (
-            <button key={value} type="button" role="tab" aria-selected={on} onClick={() => setType(value)}
+            <button key={value} type="button" role="tab" aria-selected={on} onClick={() => { setType(value); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               className={`relative flex min-w-[58px] flex-1 shrink-0 cursor-pointer flex-col items-center gap-1 px-1.5 pt-2 pb-2.5 text-[13px] transition ${on ? 'font-bold text-stone-900' : 'font-medium text-stone-800/70'}`}>
               <Icon size={22} strokeWidth={on ? 2.3 : 1.8} />
               {label}
@@ -166,6 +170,7 @@ function HomeHeader({ user, q, setQ, sort, setSort, type, setType }) {
         })}
       </div>
     </div>
+    </>
   );
 }
 
