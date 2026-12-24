@@ -1,0 +1,24 @@
+{
+  "name": "kirana-connect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "npm run setup -w backend",
+    "dev": "npm run setup -w backend && concurrently -k -n api,web -c green,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run setup -w backend && npm run build && npm start -w backend",
+    "set-password": "npm run set-password -w backend",
+    "test": "npm test -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

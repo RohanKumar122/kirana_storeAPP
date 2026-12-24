@@ -1,0 +1,49 @@
+# 1) npm run setup (creates .env)   2) docker compose up -d --build
+# With a domain and automatic HTTPS: set DOMAIN, PUBLIC_URL=https://<domain>, TRUST_PROXY=1 in .env,
+# then: docker compose --profile https up -d --build
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kirana
+      POSTGRES_DB: kirana
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run "npm run setup" first}
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U kirana]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://kirana:${POSTGRES_PASSWORD}@db:5432/kirana
+      UPLOAD_DIR: /app/data/uploads
+      PORT: 4000
+      # Demo data stays off in Docker unless you ask: DOCKER_SEED_DEMO=true docker compose up
+      SEED_DEMO: ${DOCKER_SEED_DEMO:-false}
+    ports: ["127.0.0.1:4000:4000"]
+    volumes: [uploads:/app/data/uploads]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  caddy:
+    profiles: [https]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:4000
+    ports: ["80:80", "443:443"]
+    volumes: [caddydata:/data]
+    depends_on: [app]
+
+volumes:
+  dbdata:
+  uploads:
+  caddydata:

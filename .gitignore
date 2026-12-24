@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Secrets: never commit. Copy .env.example (npm run setup does it).
+.env
+.env.*
+!.env.example
+
+# Local data: SQLite database and uploaded photos
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Build output
+frontend/dist/
+dist/
+
+# Deploy tools
+.vercel/
+
+# Logs and archives
+*.log
+npm-debug.log*
+*.zip
+
+# Editor / OS / local AI settings
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json
+coverage/
