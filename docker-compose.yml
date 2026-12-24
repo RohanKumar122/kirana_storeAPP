@@ -27,7 +27,9 @@ services:
       PORT: 4000
       # Demo data stays off in Docker unless you ask: DOCKER_SEED_DEMO=true docker compose up
       SEED_DEMO: ${DOCKER_SEED_DEMO:-false}
-    ports: ["127.0.0.1:4000:4000"]
+    # Reachable on http://<server-ip>:4000 (open TCP 4000 in the firewall). With the https profile,
+    # set APP_BIND=127.0.0.1 in .env so only Caddy can reach the app.
+    ports: ["${APP_BIND:-0.0.0.0}:4000:4000"]
     volumes: [uploads:/app/data/uploads]
     read_only: true
     tmpfs: [/tmp]

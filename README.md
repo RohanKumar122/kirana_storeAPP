@@ -53,10 +53,14 @@ Print QR posters only after `PUBLIC_URL` is your real domain, because the addres
 
 ## Docker (deployment)
     npm run setup                 # once, creates .env
-    docker compose up -d --build  # app + PostgreSQL on 127.0.0.1:4000
+    docker compose up -d --build  # app + PostgreSQL on port 4000
+
+**From a phone (testing):** set `PUBLIC_URL=http://<server-ip>:4000` in `.env`, allow TCP 4000 in the
+server/cloud firewall, then open that address. Over plain http the barcode camera and phone
+notifications are blocked by the browser, and data is not encrypted, so use HTTPS for real customers.
 
 With a domain and automatic HTTPS, set in `.env`: `DOMAIN=shop.example.com`,
-`PUBLIC_URL=https://shop.example.com`, `TRUST_PROXY=1`, then
+`PUBLIC_URL=https://shop.example.com`, `TRUST_PROXY=1`, `APP_BIND=127.0.0.1`, then
 `docker compose --profile https up -d --build`.
 
 Demo data is off in Docker (`DOCKER_SEED_DEMO=true` turns it on). The Docker files have not been
